@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>My Nephew Thomas — handyman, london</title>
+<meta name="description" content="London handyman. One man. Every job. Project-based pricing. No call-out fees." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<style>
+  :root{
+    --bg:#f5f2ec;
+    --surface:#ede9e2;
+    --surface-inset:#e3dfd7;
+    --fg:#141210;
+    --muted:#6b6b6b;
+    --accent:#D97B29;
+    --accent-deep:#B86420;
+    --steel:#8C7B6E;
+    --steel-light:#A89684;
+    --steel-dark:#5A4F45;
+    --wood-base:#8B5E3C;
+    --wood-grain:#C49A6C;
+    --maple:#D9B383;
+    --line:rgba(20,18,16,.10);
+    --line-strong:rgba(20,18,16,.22);
+    --display:'Bebas Neue',sans-serif;
+    --body:'DM Sans',sans-serif;
+    --mono:'IBM Plex Mono',monospace;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--fg);
+    font-family:var(--body);
+    font-weight:400;
+    font-size:15px;
+    line-height:1.5;
+    overflow-x:hidden;
+    cursor:none;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+      animation-duration:.001ms!important;
+      animation-iteration-count:1!important;
+      transition-duration:.001ms!important;
+      scroll-behavior:auto!important;
+    }
+  }
+
+  /* Wood grain SVG filter usage */
+  .wood-bg{
+    background-color:var(--bg);
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='w'><feTurbulence type='fractalNoise' baseFrequency='0.012 0.6' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .35  0 0 0 0 .2  0 0 0 0.04 0'/></filter><rect width='100%' height='100%' filter='url(%23w)'/></svg>");
+  }
+
+  /* ===================== CUSTOM CURSOR ===================== */
+  .cursor{
+    position:fixed;top:0;left:0;
+    width:10px;height:10px;
+    border:1px solid var(--accent);
+    background:var(--fg);
+    border-radius:50%;
+    pointer-events:none;
+    transform:translate(-50%,-50%);
+    z-index:9999;
+    transition:width .15s, height .15s, background .15s, border-color .15s;
+    mix-blend-mode:normal;
+  }
+  .cursor.over-tool{ background:transparent; border:none; }
+  .cursor.over-tool::after{
+    content:"";
+    position:absolute;top:50%;left:50%;
+    width:26px;height:26px;
+    background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'><circle cx='6' cy='6' r='3.2' fill='%23D97B29' stroke='%23141210' stroke-width='.8'/><rect x='8' y='8' width='10' height='1.4' fill='%23141210' transform='rotate(45 8 8)'/><rect x='17' y='17' width='3' height='1.2' fill='%238C7B6E' transform='rotate(45 17 17)'/></svg>") center/contain no-repeat;
+    transform:translate(-50%,-50%);
+  }
+  .cursor.over-interactive{
+    width:28px;height:28px;
+    background:transparent;
+    border:1px solid var(--accent);
+  }
+  .cursor.grabbing{ background:var(--accent); border-color:var(--fg); width:14px;height:14px; }
+  @media (hover:none),(pointer:coarse){
+    body{cursor:auto}
+    .cursor{display:none}
+  }
+
+  /* ===================== LOADING SCREEN ===================== */
+  #loader{
+    position:fixed;inset:0;
+    background:var(--bg);
+    z-index:9998;
+    display:grid;place-items:center;
+    transition:transform .7s cubic-bezier(.7,0,.3,1), opacity .4s .35s;
+  }
+  #loader.done{ transform:translateY(-100%); opacity:0; pointer-events:none;}
+  .loader-inner{
+    display:flex;flex-direction:column;align-items:center;gap:28px;
+  }
+  .loader-screw{
+    width:120px;height:120px;
+    position:relative;
+    animation:screwIn 1.5s cubic-bezier(.4,0,.2,1) infinite;
+  }
+  @keyframes screwIn{
+    0%{ transform:scale(2) rotate(0deg); opacity:.4 }
+    50%{ opacity:1 }
+    100%{ transform:scale(1) rotate(720deg); opacity:1 }
+  }
+  .loader-count{
+    font-family:var(--mono);
+    font-size:13px;
+    letter-spacing:.1em;
+    color:var(--fg);
+  }
+  .loader-count .pct{ color:var(--accent); }
+
+  /* Reusable CSS Screw — sizes via --d */
+  .screw{
+    --d:18px;
+    width:var(--d);height:var(--d);
+    border-radius:50%;
+    position:relative;
+    background:
+      radial-gradient(circle at 32% 28%, #d9d4cd 0%, #a89e92 22%, #6b5f54 55%, #3a3128 90%),
+      #5a4f45;
+    box-shadow:
+      inset -1px -2px 3px rgba(0,0,0,.55),
+      inset 1px 1px 1.5px rgba(255,245,225,.45),
+      1px 2px 2px rgba(20,18,16,.35);
+  }
+  .screw::before, .screw::after{
+    content:"";
+    position:absolute;
+    background:#1a1612;
+    box-shadow: 0 1px 0 rgba(255,255,255,.18);
+    border-radius:1px;
+  }
+  .screw::before{
+    /* Phillips slot 1 */
+    width:60%;height:11%;
+    top:50%;left:50%;
+    transform:translate(-50%,-50%) rotate(38deg);
+  }
+  .screw::after{
+    width:60%;height:11%;
+    top:50%;left:50%;
+    transform:translate(-50%,-50%) rotate(128deg);
+  }
+
+  /* ===================== HEADER ===================== */
+  .nav{
+    position:fixed;top:0;left:0;right:0;
+    height:64px;
+    background:var(--bg);
+    z-index:90;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 24px;
+    border-bottom:1px solid transparent;
+    transition:border-color .25s;
+  }
+  .nav.scrolled{ border-bottom-color:var(--line); }
+  .brand-mono{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.2em;
+    color:var(--fg);
+    text-decoration:none;
+    white-space:nowrap;
+  }
+  .brand-mono span{ color:var(--accent); }
+
+  /* Center screw-name plate */
+  .name-plate{
+    position:absolute;left:50%;top:50%;
+    transform:translate(-50%,-50%);
+    padding:6px 14px;
+    background:
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='80'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='0.018 0.62' numOctaves='4' seed='7'/><feColorMatrix values='0 0 0 0 .82  0 0 0 0 .65  0 0 0 0 .48  0 0 0 0.45 0'/></filter><rect width='100%' height='100%' fill='%23D9B383'/><rect width='100%' height='100%' filter='url(%23m)'/></svg>") center/cover,
+      var(--maple);
+    border:1px solid #8b6f4e;
+    box-shadow:
+      inset 0 1px 0 rgba(255,235,200,.5),
+      inset 0 -1px 0 rgba(60,40,20,.35),
+      0 2px 2px rgba(20,18,16,.12);
+    border-radius:2px;
+  }
+  .name-plate svg{
+    display:block;
+    height:36px;
+    width:auto;
+  }
+  @media (max-width:780px){
+    .name-plate{ display:none; }
+    .nav-mobile-title{
+      position:absolute;left:50%;top:50%;
+      transform:translate(-50%,-50%);
+      font-family:var(--display);
+      font-size:22px;
+      letter-spacing:.04em;
+      color:var(--fg);
+    }
+  }
+  .nav-mobile-title{display:none}
+  @media (max-width:780px){ .nav-mobile-title{display:block} }
+
+  .nav-right{
+    display:flex;align-items:center;gap:18px;
+  }
+  .nav-links{
+    display:flex;gap:18px;
+  }
+  .nav-links a{
+    font-family:var(--body);
+    font-size:13px;
+    color:var(--fg);
+    text-decoration:none;
+    transition:color .2s;
+    white-space:nowrap;
+  }
+  .nav-links a:hover{ color:var(--accent); }
+  .clock{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.1em;
+    color:var(--muted);
+    white-space:nowrap;
+  }
+  .clock .live{
+    display:inline-block;
+    width:6px;height:6px;border-radius:50%;
+    background:var(--accent);
+    vertical-align:middle;
+    margin-right:5px;
+    animation:pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse{ 0%,100%{opacity:.4} 50%{opacity:1} }
+  .menu-toggle{
+    display:none;
+    background:none;border:none;color:var(--fg);
+    font-family:var(--mono); font-size:12px;letter-spacing:.1em;
+    cursor:none; padding:6px 10px;
+  }
+  @media (max-width:780px){
+    .nav-links{display:none}
+    .clock{display:none}
+    .menu-toggle{display:block}
+  }
+
+  /* Mobile menu overlay */
+  .menu-overlay{
+    position:fixed;inset:0;background:var(--fg);color:var(--bg);
+    z-index:95;
+    display:none;flex-direction:column;align-items:center;justify-content:center;
+    gap:32px;
+  }
+  .menu-overlay.open{display:flex}
+  .menu-overlay a{
+    font-family:var(--display);
+    font-size:48px;
+    color:var(--bg);
+    text-decoration:none;
+    letter-spacing:.02em;
+  }
+  .menu-overlay a:hover{color:var(--accent)}
+  .menu-close{
+    position:absolute;top:20px;right:24px;
+    background:none;border:none;color:var(--bg);
+    font-family:var(--mono);font-size:12px;letter-spacing:.1em;cursor:none;
+  }
+
+  /* ===================== HERO ===================== */
+  .hero{
+    position:relative;
+    height:100vh;
+    min-height:600px;
+    padding-top:64px;
+    overflow:hidden;
+  }
+  #hero-canvas{
+    position:absolute;inset:64px 0 0 0;
+    width:100%;height:calc(100% - 64px);
+    display:block;
+    touch-action:pan-y;
+  }
+  .hero-overlay{
+    position:absolute;
+    bottom:32px;left:32px;right:32px;
+    display:flex;justify-content:space-between;align-items:flex-end;
+    pointer-events:none;
+    z-index:2;
+  }
+  .hero-mono{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.12em;
+    color:var(--muted);
+    line-height:1.6;
+  }
+  .hero-mono .accent{color:var(--accent)}
+  .hero-tag{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.12em;
+    color:var(--fg);
+    text-align:right;
+  }
+  .hero-tag div{margin-bottom:4px}
+  .hero-tag .big{
+    font-family:var(--display);
+    font-size:42px;
+    color:var(--fg);
+    letter-spacing:.02em;
+    line-height:.9;
+  }
+  @media (max-width:680px){
+    .hero-tag .big{font-size:28px}
+  }
+
+  /* Loading bar inside hero */
+  .hero-loadbar{
+    position:absolute;
+    bottom:14px;left:32px;right:32px;
+    height:2px;
+    background:var(--line);
+    z-index:2;
+  }
+  .hero-loadbar-fill{
+    height:100%;width:0;
+    background:var(--accent);
+    transition:width .6s ease;
+  }
+  .hero-loadbar-text{
+    position:absolute;
+    bottom:18px;left:32px;
+    font-family:var(--mono);
+    font-size:10px;letter-spacing:.15em;
+    color:var(--muted);
+    z-index:2;
+  }
+  .hero-loadbar.gone{opacity:0;transition:opacity .5s}
+
+  /* White flash */
+  .flash{
+    position:absolute;inset:0;
+    background:#fff;
+    z-index:5;
+    pointer-events:none;
+    opacity:0;
+  }
+  .flash.fire{ animation:flashFire .35s ease-out forwards; }
+  @keyframes flashFire{
+    0%{opacity:0} 35%{opacity:1} 100%{opacity:0}
+  }
+
+  /* Ready stamp */
+  .stamp{
+    position:absolute;
+    top:50%;left:50%;
+    transform:translate(-50%,-50%) rotate(-9deg) scale(0.4);
+    z-index:6;
+    opacity:0;
+    pointer-events:none;
+  }
+  .stamp.fire{ animation:stampSlam 2.6s cubic-bezier(.2,.7,.3,1) forwards; }
+  @keyframes stampSlam{
+    0%{opacity:0;transform:translate(-50%,-50%) rotate(-9deg) scale(1.6)}
+    18%{opacity:1;transform:translate(-50%,-50%) rotate(-9deg) scale(.95)}
+    25%{transform:translate(-50%,-50%) rotate(-9deg) scale(1.04)}
+    35%{transform:translate(-50%,-50%) rotate(-9deg) scale(1)}
+    80%{opacity:1}
+    100%{opacity:0;transform:translate(-50%,-50%) rotate(-9deg) scale(1)}
+  }
+  .stamp svg{display:block;width:280px;height:auto;filter:url(#inkbleed)}
+  @media (max-width:680px){ .stamp svg{width:200px} }
+
+  /* Tool tooltip card */
+  .tool-card{
+    position:absolute;
+    background:var(--bg);
+    border:1px solid var(--line-strong);
+    padding:18px 20px;
+    width:280px;
+    box-shadow:4px 4px 0 rgba(20,18,16,.12);
+    z-index:8;
+    pointer-events:auto;
+    transform-origin:bottom center;
+    animation:cardIn .25s cubic-bezier(.2,.6,.2,1) forwards;
+  }
+  @keyframes cardIn{
+    from{opacity:0;transform:translateY(8px) scale(.96)}
+    to{opacity:1;transform:translateY(0) scale(1)}
+  }
+  .tool-card h4{
+    font-family:var(--display);
+    font-size:24px;
+    letter-spacing:.02em;
+    line-height:1;
+    margin-bottom:8px;
+  }
+  .tool-card h4 .sub{ color:var(--muted); font-size:14px; letter-spacing:.05em; }
+  .tool-card p{
+    font-size:13px; line-height:1.5; color:var(--fg);
+    margin-bottom:12px;
+  }
+  .tool-card .usecase{
+    font-family:var(--mono);
+    font-size:10px; letter-spacing:.08em;
+    color:var(--accent);
+    text-transform:lowercase;
+  }
+  .tool-card .close{
+    position:absolute;top:8px;right:10px;
+    font-family:var(--mono);font-size:14px;
+    background:none;border:none;color:var(--muted);
+    cursor:none;
+  }
+
+  /* ===================== MARQUEE ===================== */
+  .marquee{
+    background:var(--accent);
+    color:#fff;
+    padding:14px 0;
+    overflow:hidden;
+    border-top:1px solid var(--fg);
+    border-bottom:1px solid var(--fg);
+  }
+  .marquee-track{
+    display:flex;
+    white-space:nowrap;
+    animation:marquee 38s linear infinite;
+    font-family:var(--mono);
+    font-size:13px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+  }
+  .marquee-track span{padding-right:48px}
+  @keyframes marquee{
+    from{transform:translateX(0)}
+    to{transform:translateX(-50%)}
+  }
+
+  /* ===================== SECTIONS ===================== */
+  .container{max-width:1280px;margin:0 auto;padding:0 32px}
+  @media (max-width:680px){ .container{padding:0 18px} }
+
+  .section{
+    padding:120px 0;
+    position:relative;
+  }
+  @media (max-width:680px){ .section{padding:80px 0} }
+
+  /* Framed section panel with screws */
+  .framed{
+    position:relative;
+    border:2px solid var(--steel);
+    background:
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='w'><feTurbulence type='fractalNoise' baseFrequency='0.014 0.68' numOctaves='3' seed='3'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .36  0 0 0 0 .22  0 0 0 0.045 0'/></filter><rect width='100%' height='100%' filter='url(%23w)'/></svg>"),
+      var(--bg);
+    padding:56px 48px;
+  }
+  @media (max-width:680px){ .framed{padding:48px 22px} }
+
+  .framed .corner-screw{
+    position:absolute;
+    --d:20px;
+    transform:rotate(0deg) scale(.6);
+    opacity:0;
+    transition:transform .5s ease, opacity .4s ease;
+  }
+  .framed.in .corner-screw{
+    opacity:1;
+    transform:rotate(360deg) scale(1);
+  }
+  .framed.in .corner-screw.s1{ transition-delay:.0s }
+  .framed.in .corner-screw.s2{ transition-delay:.08s }
+  .framed.in .corner-screw.s3{ transition-delay:.16s }
+  .framed.in .corner-screw.s4{ transition-delay:.24s }
+  .corner-screw.s1{ top:-10px;left:-10px }
+  .corner-screw.s2{ top:-10px;right:-10px }
+  .corner-screw.s3{ bottom:-10px;left:-10px }
+  .corner-screw.s4{ bottom:-10px;right:-10px }
+
+  .section-idx{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.18em;
+    color:var(--accent);
+    margin-bottom:24px;
+    text-transform:uppercase;
+  }
+  .section-title{
+    font-family:var(--display);
+    font-size:clamp(60px,11vw,180px);
+    letter-spacing:.01em;
+    line-height:.88;
+    color:var(--fg);
+    margin-bottom:48px;
+  }
+
+  .reveal{ opacity:0; transform:translateY(20px); transition:opacity .7s cubic-bezier(.2,.6,.2,1), transform .7s cubic-bezier(.2,.6,.2,1); }
+  .reveal.in{opacity:1;transform:none}
+
+  /* ===================== ABOUT ===================== */
+  .about-grid{
+    display:grid;
+    grid-template-columns:1.1fr 1fr;
+    gap:64px;
+    align-items:start;
+  }
+  @media (max-width:900px){ .about-grid{grid-template-columns:1fr;gap:36px} }
+  .about-pull{
+    font-family:var(--display);
+    font-size:clamp(64px,9vw,140px);
+    line-height:.86;
+    letter-spacing:.005em;
+    color:var(--fg);
+  }
+  .about-pull .accent{color:var(--accent)}
+  .about-copy p{
+    font-size:16px; line-height:1.65; color:var(--fg); margin-bottom:18px;
+  }
+  .about-copy p.aside{
+    font-style:italic;
+    color:var(--muted);
+    font-size:14px;
+  }
+  .about-meta{
+    margin-top:32px;
+    padding-top:24px;
+    border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;align-items:center;
+    font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--muted);
+  }
+  .about-meta .est{color:var(--accent)}
+
+  /* ===================== SERVICES ===================== */
+  .services-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:0;
+    border-top:1px solid var(--line-strong);
+    border-left:1px solid var(--line-strong);
+  }
+  @media (max-width:680px){ .services-grid{grid-template-columns:1fr} }
+  .service{
+    padding:36px 32px;
+    background:var(--surface);
+    border-right:1px solid var(--line-strong);
+    border-bottom:1px solid var(--line-strong);
+    position:relative;
+    transition:background .25s, color .25s;
+    cursor:none;
+  }
+  .service:hover{ background:var(--accent); color:#fff; }
+  .service:hover .svc-idx{color:rgba(255,255,255,.85)}
+  .service:hover .svc-desc{color:rgba(255,255,255,.92)}
+  .svc-idx{
+    position:absolute;top:16px;right:18px;
+    font-family:var(--mono);font-size:11px;letter-spacing:.1em;
+    color:var(--muted);
+  }
+  .service h3{
+    font-family:var(--display);
+    font-size:34px;
+    letter-spacing:.01em;
+    line-height:1;
+    margin-bottom:10px;
+    margin-top:18px;
+  }
+  .svc-desc{
+    font-size:14px;
+    color:var(--muted);
+    line-height:1.5;
+  }
+
+  /* ===================== WORK ===================== */
+  .work-grid{
+    column-count:3;
+    column-gap:24px;
+  }
+  @media (max-width:900px){ .work-grid{column-count:2} }
+  @media (max-width:560px){ .work-grid{column-count:1} }
+  .work-card{
+    break-inside:avoid;
+    margin-bottom:24px;
+    cursor:none;
+    transition:transform .35s ease;
+  }
+  .work-card:hover{ transform:translateY(-4px); }
+  .work-card .img{
+    width:100%;
+    overflow:hidden;
+    background:var(--surface);
+    border:1px solid var(--line);
+  }
+  .work-card .img img{
+    width:100%;display:block;
+    transition:transform .5s ease;
+    filter:saturate(.85) contrast(1.02);
+  }
+  .work-card:hover .img img{ transform:scale(1.03) }
+  .work-card h4{
+    font-family:var(--display);
+    font-size:28px;
+    letter-spacing:.01em;
+    line-height:1;
+    margin-top:14px;
+    position:relative;
+    display:inline-block;
+    transition:transform .3s;
+  }
+  .work-card:hover h4{ transform:translateY(-4px); }
+  .work-card h4::after{
+    content:"";
+    position:absolute;left:0;bottom:-4px;
+    width:0;height:2px;background:var(--accent);
+    transition:width .3s;
+  }
+  .work-card:hover h4::after{ width:100%; }
+  .work-card .tags{
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:.1em;
+    color:var(--muted);
+    margin-top:6px;
+    text-transform:lowercase;
+  }
+
+  /* ===================== CONTACT ===================== */
+  .contact-grid{
+    display:grid;
+    grid-template-columns:1.2fr 1fr;
+    gap:48px;
+    align-items:start;
+  }
+  @media (max-width:900px){ .contact-grid{grid-template-columns:1fr;gap:32px} }
+  .contact-heading{
+    font-family:var(--display);
+    font-size:clamp(72px,16vw,240px);
+    line-height:.85;
+    letter-spacing:.01em;
+    color:var(--fg);
+  }
+  .contact-sub{
+    font-size:16px;
+    color:var(--muted);
+    margin-top:20px;
+    max-width:380px;
+  }
+  .contact-form{
+    display:flex;flex-direction:column;gap:18px;
+  }
+  .field label{
+    display:block;
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:6px;
+  }
+  .field input,.field textarea{
+    width:100%;
+    background:var(--surface);
+    border:1px solid var(--line-strong);
+    color:var(--fg);
+    padding:12px 14px;
+    font-family:var(--body);
+    font-size:14px;
+    border-radius:0;
+    cursor:none;
+    transition:border-color .2s, background .2s;
+  }
+  .field input:focus,.field textarea:focus{
+    outline:none;border-color:var(--accent);background:var(--bg);
+  }
+  .field textarea{min-height:110px;resize:vertical}
+  .submit-btn{
+    align-self:flex-start;
+    background:transparent;
+    border:1px solid var(--fg);
+    padding:14px 28px;
+    font-family:var(--display);
+    font-size:22px;
+    letter-spacing:.06em;
+    color:var(--fg);
+    cursor:none;
+    border-radius:999px;
+    transition:background .25s, color .25s;
+  }
+  .submit-btn:hover{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .disclaimer{
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:.1em;
+    color:var(--muted);
+    margin-top:12px;
+  }
+
+  /* ===================== FOOTER ===================== */
+  footer{
+    padding:80px 0 32px;
+    background:var(--surface-inset);
+    border-top:1px solid var(--line);
+  }
+  .foot-top{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    gap:36px;flex-wrap:wrap;
+    margin-bottom:48px;
+  }
+  .foot-name{
+    font-family:var(--display);
+    font-size:clamp(64px,12vw,180px);
+    line-height:.85;
+    letter-spacing:.005em;
+    color:var(--fg);
+    text-transform:lowercase;
+  }
+  .foot-links{
+    display:flex;flex-direction:column;gap:6px;
+    font-family:var(--mono);
+    font-size:12px;letter-spacing:.08em;
+  }
+  .foot-links a{
+    color:var(--fg);text-decoration:none;
+    transition:color .2s;
+  }
+  .foot-links a:hover{color:var(--accent)}
+  .foot-bottom{
+    display:flex;justify-content:space-between;
+    font-family:var(--mono);font-size:10px;letter-spacing:.12em;
+    color:var(--muted);
+    padding-top:24px;border-top:1px solid var(--line);
+    text-transform:uppercase;
+  }
+
+  /* ===================== UTIL ===================== */
+  a, button{cursor:none}
+  ::selection{ background:var(--accent); color:#fff; }
+</style>
+</head>
+<body class="wood-bg">
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+
+<!-- SVG defs (filters, screw symbol) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="inkbleed">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.5"/>
+    </filter>
+    <symbol id="hscrew" viewBox="0 0 10 10">
+      <defs>
+        <radialGradient id="g1" cx="32%" cy="28%">
+          <stop offset="0" stop-color="#e2ddd4"/>
+          <stop offset=".25" stop-color="#a89e92"/>
+          <stop offset=".7" stop-color="#5a4f45"/>
+          <stop offset="1" stop-color="#2a2218"/>
+        </radialGradient>
+      </defs>
+      <circle cx="5" cy="5.4" r="4.4" fill="rgba(0,0,0,.25)"/>
+      <circle cx="5" cy="5" r="4.4" fill="url(#g1)"/>
+      <rect x="2.2" y="4.55" width="5.6" height=".9" rx=".2" fill="#0e0b08" transform="rotate(38 5 5)"/>
+      <rect x="2.2" y="4.55" width="5.6" height=".9" rx=".2" fill="#0e0b08" transform="rotate(128 5 5)"/>
+      <circle cx="3.6" cy="3.4" r=".6" fill="rgba(255,245,225,.45)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ===================== LOADER ===================== -->
+<div id="loader">
+  <div class="loader-inner">
+    <div class="loader-screw">
+      <svg viewBox="0 0 10 10" width="120" height="120"><use href="#hscrew"/></svg>
+    </div>
+    <div class="loader-count">// LOADING <span class="pct" id="loaderPct">0%</span></div>
+  </div>
+</div>
+
+<!-- ===================== NAV ===================== -->
+<nav class="nav" id="nav">
+  <a class="brand-mono" href="#top">MNT <span>·</span> EST. 2018</a>
+
+  <div class="name-plate" id="namePlate" aria-label="MY NEPHEW THOMAS"></div>
+  <div class="nav-mobile-title">MY NEPHEW THOMAS</div>
+
+  <div class="nav-right">
+    <div class="nav-links">
+      <a href="#about">/ about</a>
+      <a href="#services">/ services</a>
+      <a href="#work">/ work</a>
+      <a href="#contact">/ contact</a>
+    </div>
+    <div class="clock"><span class="live"></span><span id="clock">LONDON / 00:00</span></div>
+    <button class="menu-toggle" id="menuToggle">[ MENU ]</button>
+  </div>
+</nav>
+
+<!-- Mobile menu -->
+<div class="menu-overlay" id="menuOverlay">
+  <button class="menu-close" id="menuClose">[ CLOSE ]</button>
+  <a href="#about" data-close>about</a>
+  <a href="#services" data-close>services</a>
+  <a href="#work" data-close>work</a>
+  <a href="#contact" data-close>contact</a>
+</div>
+
+<!-- ===================== HERO ===================== -->
+<section class="hero" id="top">
+  <canvas id="hero-canvas"></canvas>
+
+  <div class="flash" id="flash"></div>
+  <div class="stamp" id="stamp">
+    <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="150" cy="150" r="130" fill="none" stroke="#C8401A" stroke-width="6" opacity=".95"/>
+      <circle cx="150" cy="150" r="118" fill="none" stroke="#C8401A" stroke-width="2" opacity=".7"/>
+      <text x="150" y="142" text-anchor="middle" font-family="Bebas Neue,sans-serif" font-size="56" fill="#C8401A" letter-spacing="2">READY</text>
+      <text x="150" y="192" text-anchor="middle" font-family="Bebas Neue,sans-serif" font-size="56" fill="#C8401A" letter-spacing="2">TO WORK</text>
+      <text x="150" y="222" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10" fill="#C8401A" letter-spacing="3">// LONDON · MNT</text>
+    </svg>
+  </div>
+
+  <div class="hero-overlay">
+    <div class="hero-mono">
+      <div><span class="accent">●</span> ON SITE / EAST LONDON</div>
+      <div>// drag to rotate · tap a tool</div>
+    </div>
+    <div class="hero-tag">
+      <div>HANDYMAN · SOLO TRADE</div>
+      <div class="big">ONE MAN.</div>
+      <div class="big">EVERY JOB.</div>
+    </div>
+  </div>
+
+  <div class="hero-loadbar-text" id="loadbarText">// LOADING TOOLS · 0%</div>
+  <div class="hero-loadbar" id="loadbar"><div class="hero-loadbar-fill" id="loadbarFill"></div></div>
+</section>
+
+<!-- ===================== MARQUEE ===================== -->
+<div class="marquee">
+  <div class="marquee-track">
+    <span>CARPENTRY · PLUMBING · TILING · PAINTING · SHELVING · ASSEMBLY · DOORS · REPAIRS · THOMAS DOES IT ·</span>
+    <span>CARPENTRY · PLUMBING · TILING · PAINTING · SHELVING · ASSEMBLY · DOORS · REPAIRS · THOMAS DOES IT ·</span>
+  </div>
+</div>
+
+<!-- ===================== ABOUT ===================== -->
+<section class="section" id="about">
+  <div class="container">
+    <div class="framed reveal" data-framed>
+      <span class="screw corner-screw s1" style="--d:22px"></span>
+      <span class="screw corner-screw s2" style="--d:22px"></span>
+      <span class="screw corner-screw s3" style="--d:22px"></span>
+      <span class="screw corner-screw s4" style="--d:22px"></span>
+
+      <div class="section-idx">00 / ABOUT</div>
+      <div class="about-grid">
+        <div class="about-pull">
+          one man.<br>
+          every <span class="accent">job.</span>
+        </div>
+        <div class="about-copy">
+          <p>Thomas is a London-based handyman working alone, on his own van, with his own tools. No subcontractors. No sales team. No call-out fees.</p>
+          <p>Every quote is project-based — he comes to see the job, talks you through what it needs, then gives you one fair price. The price you agree is the price you pay.</p>
+          <p>Years across BnB fit-outs, flat renovations, restaurant repairs, and the kind of small jobs the big firms won't bother with. Whitechapel to Walthamstow, Bow to Battersea.</p>
+          <p class="aside">(no cowboy quotes. no call-out fees. just the work.)</p>
+
+          <div class="about-meta">
+            <span>// SOLO TRADE</span>
+            <span class="est">EST. 2018</span>
+            <span>LONDON, UK</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SERVICES ===================== -->
+<section class="section" id="services">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-idx">01 / SERVICES</div>
+      <h2 class="section-title">what he<br>does.</h2>
+    </div>
+
+    <div class="services-grid reveal">
+      <div class="service"><div class="svc-idx">01</div><h3>Carpentry &amp; Joinery</h3><div class="svc-desc">Custom shelving, frames, skirting, architrave, fitted units. Wood worked with the grain.</div></div>
+      <div class="service"><div class="svc-idx">02</div><h3>Plumbing &amp; Pipework</h3><div class="svc-desc">Leaky taps, blocked traps, isolating valves, sink and basin swaps. The unglamorous heroics.</div></div>
+      <div class="service"><div class="svc-idx">03</div><h3>Tiling — Floor &amp; Wall</h3><div class="svc-desc">Bathrooms, splashbacks, hearths. Straight grout lines, sharp edge-trims, clean silicone.</div></div>
+      <div class="service"><div class="svc-idx">04</div><h3>Painting &amp; Decorating</h3><div class="svc-desc">Walls, woodwork, ceilings, sash windows. Proper prep, two coats, no roller-marks left behind.</div></div>
+      <div class="service"><div class="svc-idx">05</div><h3>Flat-Pack &amp; Furniture Assembly</h3><div class="svc-desc">IKEA, Made, Wayfair. Whatever's in the box leaves the room as a piece of furniture.</div></div>
+      <div class="service"><div class="svc-idx">06</div><h3>Door &amp; Window Fitting</h3><div class="svc-desc">Hangs, hinges, locks, weather-strip, sticky frames. Will close properly. First time.</div></div>
+      <div class="service"><div class="svc-idx">07</div><h3>Shelving &amp; Storage</h3><div class="svc-desc">Floating shelves, alcove builds, garage racking, cupboard interiors. Plumb, level, holds the weight.</div></div>
+      <div class="service"><div class="svc-idx">08</div><h3>General Repairs &amp; Fixes</h3><div class="svc-desc">The list you've been avoiding. Sorted in a visit. Often half a day. Always a fair price.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== WORK ===================== -->
+<section class="section" id="work">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-idx">02 / WORK</div>
+      <h2 class="section-title">recent<br>jobs.</h2>
+    </div>
+
+    <div class="work-grid reveal">
+      <div class="work-card">
+        <div class="img"><img src="https://picsum.photos/seed/woodshelf73/640/800" alt="" loading="lazy"></div>
+        <h4>Alcove Shelving</h4>
+        <div class="tags">// carpentry · whitechapel · 2 days</div>
+      </div>
+      <div class="work-card">
+        <div class="img"><img src="https://picsum.photos/seed/tiling42/640/640" alt="" loading="lazy"></div>
+        <h4>Kitchen Splashback</h4>
+        <div class="tags">// tiling · bethnal green · 1 day</div>
+      </div>
+      <div class="work-card">
+        <div class="img"><img src="https://picsum.photos/seed/doorfit18/640/900" alt="" loading="lazy"></div>
+        <h4>Internal Door Hang</h4>
+        <div class="tags">// doors · hackney · half day</div>
+      </div>
+      <div class="work-card">
+        <div class="img"><img src="https://picsum.photos/seed/paint91/640/720" alt="" loading="lazy"></div>
+        <h4>Living Room Repaint</h4>
+        <div class="tags">// painting · mile end · 3 days</div>
+      </div>
+      <div class="work-card">
+        <div class="img"><img src="https://picsum.photos/seed/plumb27/640/620" alt="" loading="lazy"></div>
+        <h4>Bathroom Tap Swap</h4>
+        <div class="tags">// plumbing · brick lane · 2 hrs</div>
+      </div>
+      <div class="work-card">
+        <div class="img"><img src="https://picsum.photos/seed/flatpack35/640/820" alt="" loading="lazy"></div>
+        <h4>Full BnB Fit-Out</h4>
+        <div class="tags">// carpentry · bow · 5 days</div>
+      </div>
+      <div class="work-card">
+        <div class="img"><img src="https://picsum.photos/seed/storage61/640/700" alt="" loading="lazy"></div>
+        <h4>Loft Storage Build</h4>
+        <div class="tags">// shelving · walthamstow · 2 days</div>
+      </div>
+      <div class="work-card">
+        <div class="img"><img src="https://picsum.photos/seed/repair84/640/860" alt="" loading="lazy"></div>
+        <h4>Sash Window Repair</h4>
+        <div class="tags">// repair · stoke newington · 1 day</div>
+      </div>
+      <div class="work-card">
+        <div class="img"><img src="https://picsum.photos/seed/kitchen22/640/680" alt="" loading="lazy"></div>
+        <h4>Cabinet Refurb</h4>
+        <div class="tags">// carpentry · battersea · 4 days</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CONTACT ===================== -->
+<section class="section" id="contact">
+  <div class="container">
+    <div class="framed reveal" data-framed>
+      <span class="screw corner-screw s1" style="--d:22px"></span>
+      <span class="screw corner-screw s2" style="--d:22px"></span>
+      <span class="screw corner-screw s3" style="--d:22px"></span>
+      <span class="screw corner-screw s4" style="--d:22px"></span>
+
+      <div class="section-idx">03 / CONTACT</div>
+      <div class="contact-grid">
+        <div>
+          <h2 class="contact-heading">got a<br>job?</h2>
+          <p class="contact-sub">Tell Thomas what needs doing. He'll come see it and give you a fair project price. Same week wherever possible.</p>
+        </div>
+
+        <form class="contact-form" onsubmit="event.preventDefault();alert('Thanks — in the live site this sends to Thomas. Hook to Formspree, EmailJS, or your own endpoint.');">
+          <div class="field"><label>Your name</label><input type="text" placeholder="e.g. Jane Smith" required></div>
+          <div class="field"><label>Email</label><input type="email" placeholder="So he can reply" required></div>
+          <div class="field"><label>Phone (optional)</label><input type="tel" placeholder="If you'd rather a call"></div>
+          <div class="field"><label>Location</label><input type="text" placeholder="Postcode or area" required></div>
+          <div class="field"><label>What needs doing?</label><textarea placeholder="A sentence or two — and a photo by email helps." required></textarea></div>
+          <button type="submit" class="submit-btn">SEND IT →</button>
+          <div class="disclaimer">// project-based pricing only · no call-out fees</div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FOOTER ===================== -->
+<footer>
+  <div class="container">
+    <div class="foot-top">
+      <div class="foot-name">my nephew<br>thomas.</div>
+      <div class="foot-links">
+        <a href="mailto:thomas@mynephewthomas.co.uk">thomas@mynephewthomas.co.uk</a>
+        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer">@mynephewthomas — instagram</a>
+        <a href="#contact">get a project quote →</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 MY NEPHEW THOMAS · LONDON, UK · ALL RIGHTS RESERVED</span>
+      <span>// SITE BUILT IN ONE FILE</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ===================== SCRIPTS ===================== -->
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.158.0/build/three.module.js" } }
+</script>
+
+<script>
+  /* ---------- CUSTOM CURSOR ---------- */
+  (function(){
+    const c=document.getElementById('cursor');
+    if(!c)return;
+    let x=0,y=0,tx=0,ty=0;
+    window.addEventListener('mousemove',e=>{tx=e.clientX;ty=e.clientY});
+    function loop(){
+      x+=(tx-x)*0.35;y+=(ty-y)*0.35;
+      c.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`;
+      requestAnimationFrame(loop);
+    }
+    loop();
+    // Detect interactive elements
+    const sel='a, button, input, textarea, .service, .work-card, .submit-btn';
+    document.addEventListener('mouseover',e=>{
+      if(e.target.closest(sel)) c.classList.add('over-interactive');
+    });
+    document.addEventListener('mouseout',e=>{
+      if(e.target.closest(sel)) c.classList.remove('over-interactive');
+    });
+  })();
+
+  /* ---------- LIVE CLOCK ---------- */
+  function tickClock(){
+    const d=new Date();
+    const opts={timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hour12:false};
+    const t=new Intl.DateTimeFormat('en-GB',opts).format(d);
+    const el=document.getElementById('clock');
+    if(el) el.textContent='LONDON / '+t;
+  }
+  tickClock(); setInterval(tickClock,1000);
+
+  /* ---------- LOADER ---------- */
+  let loaderPct=0;
+  const loaderEl=document.getElementById('loader');
+  const loaderPctEl=document.getElementById('loaderPct');
+  const loaderTimer=setInterval(()=>{
+    loaderPct+=Math.random()*12+4;
+    if(loaderPct>=100){loaderPct=100;clearInterval(loaderTimer);}
+    if(loaderPctEl) loaderPctEl.textContent=Math.floor(loaderPct)+'%';
+    if(loaderPct>=100){
+      setTimeout(()=>{ loaderEl.classList.add('done'); document.body.style.overflow=''; startHeroSequence(); },300);
+    }
+  },80);
+  document.body.style.overflow='hidden';
+
+  /* ---------- NAV scroll border ---------- */
+  const nav=document.getElementById('nav');
+  window.addEventListener('scroll',()=>{
+    nav.classList.toggle('scrolled', window.scrollY>10);
+  },{passive:true});
+
+  /* ---------- MOBILE MENU ---------- */
+  const menuToggle=document.getElementById('menuToggle');
+  const menuOverlay=document.getElementById('menuOverlay');
+  const menuClose=document.getElementById('menuClose');
+  if(menuToggle){ menuToggle.addEventListener('click',()=>menuOverlay.classList.add('open')); }
+  if(menuClose){ menuClose.addEventListener('click',()=>menuOverlay.classList.remove('open')); }
+  document.querySelectorAll('[data-close]').forEach(a=>a.addEventListener('click',()=>menuOverlay.classList.remove('open')));
+
+  /* ---------- SCROLL REVEALS ---------- */
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  },{threshold:0.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  /* ---------- HEADER NAME PLATE — dot-matrix screws ---------- */
+  (function(){
+    const FONT={
+      M:['10001','11011','10101','10001','10001','10001','10001'],
+      Y:['10001','10001','01010','00100','00100','00100','00100'],
+      N:['10001','11001','10101','10101','10011','10001','10001'],
+      E:['11111','10000','10000','11110','10000','10000','11111'],
+      P:['11110','10001','10001','11110','10000','10000','10000'],
+      H:['10001','10001','10001','11111','10001','10001','10001'],
+      W:['10001','10001','10001','10101','10101','11011','10001'],
+      T:['11111','00100','00100','00100','00100','00100','00100'],
+      O:['01110','10001','10001','10001','10001','10001','01110'],
+      A:['01110','10001','10001','11111','10001','10001','10001'],
+      S:['01111','10000','01110','00001','00001','00001','11110'],
+      ' ':['00000','00000','00000','00000','00000','00000','00000']
+    };
+    const TEXT='MY NEPHEW THOMAS';
+    const ROWS=7, COLS=5, DOT=3, GAP=1, LETTER_GAP=2;
+
+    const totalCols=TEXT.length*COLS + (TEXT.length-1)*LETTER_GAP;
+    const w=totalCols*(DOT+GAP)-GAP;
+    const h=ROWS*(DOT+GAP)-GAP;
+
+    let svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w*1.5}" height="${h*1.5}" shape-rendering="geometricPrecision">`;
+    for(let i=0;i<TEXT.length;i++){
+      const ch=TEXT[i];
+      const pat=FONT[ch]||FONT[' '];
+      const xOff=i*(COLS+LETTER_GAP)*(DOT+GAP);
+      for(let r=0;r<ROWS;r++){
+        for(let c=0;c<COLS;c++){
+          if(pat[r][c]==='1'){
+            const x=xOff+c*(DOT+GAP);
+            const y=r*(DOT+GAP);
+            svg+=`<use href="#hscrew" x="${x}" y="${y}" width="${DOT}" height="${DOT}"/>`;
+          }
+        }
+      }
+    }
+    svg+=`</svg>`;
+    const plate=document.getElementById('namePlate');
+    if(plate) plate.innerHTML=svg;
+  })();
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+/* ============================================================
+   HERO — Three.js procedural tool typography
+   spells "MY NEPHEW THOMAS"
+============================================================ */
+
+const canvas = document.getElementById('hero-canvas');
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 500);
+camera.position.set(0, 0, 18);
+
+const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+
+/* ---------- LIGHTS ---------- */
+scene.add(new THREE.AmbientLight(0xfff5e0, 0.6));
+const key = new THREE.DirectionalLight(0xffffff, 1.2);
+key.position.set(5, 8, 7); scene.add(key);
+const rim = new THREE.PointLight(0xD97B29, 0.6, 30);
+rim.position.set(-4, -2, -3); scene.add(rim);
+const fill = new THREE.DirectionalLight(0xffe4b8, 0.3);
+fill.position.set(-6, -2, 4); scene.add(fill);
+
+/* ---------- MATERIALS ---------- */
+const matSteel = new THREE.MeshStandardMaterial({color:0x8B8680, metalness:0.85, roughness:0.25});
+const matSteelDark = new THREE.MeshStandardMaterial({color:0x5a5550, metalness:0.85, roughness:0.35});
+const matChrome = new THREE.MeshStandardMaterial({color:0xc9c4be, metalness:0.95, roughness:0.15});
+const matToolRed = new THREE.MeshStandardMaterial({color:0xC8401A, metalness:0.05, roughness:0.6});
+const matToolYellow = new THREE.MeshStandardMaterial({color:0xF5C842, metalness:0.05, roughness:0.55});
+const matRubber = new THREE.MeshStandardMaterial({color:0x2A2520, metalness:0.0, roughness:0.95});
+const matWood = new THREE.MeshStandardMaterial({color:0x8B5E3C, metalness:0.0, roughness:0.85});
+const matAccent = new THREE.MeshStandardMaterial({color:0xD97B29, metalness:0.4, roughness:0.4});
+const matBlade = new THREE.MeshStandardMaterial({color:0xd5d0c8, metalness:0.92, roughness:0.18, side:THREE.DoubleSide});
+
+/* ---------- TOOL FACTORIES ----------
+   Each returns a Group. Designed to occupy a ~3 wide x 4 tall slot,
+   centered around origin.
+*/
+
+function crossedHammers(){ // M
+  const g=new THREE.Group();
+  function h(angle){
+    const hg=new THREE.Group();
+    const handle=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,2.6,12), matWood);
+    handle.position.y=-.5; hg.add(handle);
+    const grip=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.7,12), matRubber);
+    grip.position.y=-1.5; hg.add(grip);
+    const head=new THREE.Mesh(new THREE.BoxGeometry(1.1,.45,.45), matSteel);
+    head.position.y=.9; hg.add(head);
+    const claw=new THREE.Mesh(new THREE.BoxGeometry(.45,.4,.45), matSteel);
+    claw.position.set(-.7,.9,0); hg.add(claw);
+    hg.rotation.z=angle;
+    return hg;
+  }
+  g.add(h(Math.PI/6));
+  g.add(h(-Math.PI/6));
+  return g;
+}
+
+function clawHammer(){ // Y (single up)
+  const g=new THREE.Group();
+  const handle=new THREE.Mesh(new THREE.CylinderGeometry(.13,.18,3.2,14), matWood);
+  handle.position.y=-.3; g.add(handle);
+  const grip=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.9,14), matToolRed);
+  grip.position.y=-1.7; g.add(grip);
+  const head=new THREE.Mesh(new THREE.BoxGeometry(1.4,.55,.55), matSteel);
+  head.position.y=1.5; g.add(head);
+  const face=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.25,16), matSteel);
+  face.rotation.z=Math.PI/2; face.position.set(.78,1.5,0); g.add(face);
+  // claw
+  const claw1=new THREE.Mesh(new THREE.BoxGeometry(.3,.45,.4), matSteel);
+  claw1.position.set(-.78,1.5,0); g.add(claw1);
+  const claw2=new THREE.Mesh(new THREE.BoxGeometry(.18,.5,.4), matSteel);
+  claw2.position.set(-.95,1.6,0); claw2.rotation.z=.4; g.add(claw2);
+  return g;
+}
+
+function tapeMeasure(){ // N (extended diagonally)
+  const g=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.6,.9), matToolYellow);
+  body.position.set(-1,-1.2,0); g.add(body);
+  const lip=new THREE.Mesh(new THREE.BoxGeometry(1.4,.25,.85), matRubber);
+  lip.position.set(-1,-.4,0); g.add(lip);
+  const dial=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.05,20), matChrome);
+  dial.rotation.x=Math.PI/2; dial.position.set(-1,-1.2,.5); g.add(dial);
+  // extended tape diagonal
+  const tape=new THREE.Mesh(new THREE.BoxGeometry(.18,4.2,.04), matBlade);
+  tape.position.set(.2,.3,0);
+  tape.rotation.z=-.6;
+  g.add(tape);
+  // hook
+  const hook=new THREE.Mesh(new THREE.BoxGeometry(.3,.18,.18), matSteelDark);
+  hook.position.set(1.55,1.7,0); hook.rotation.z=-.6;
+  g.add(hook);
+  return g;
+}
+
+function flatScrewdriver(){ // E (first)
+  const g=new THREE.Group();
+  const handle=new THREE.Mesh(new THREE.CylinderGeometry(.45,.4,1.6,16), matToolRed);
+  handle.position.y=.9; g.add(handle);
+  // grip ridges
+  for(let i=0;i<5;i++){
+    const r=new THREE.Mesh(new THREE.TorusGeometry(.46,.03,6,16), matRubber);
+    r.rotation.x=Math.PI/2; r.position.y=.3+i*.3;
+    g.add(r);
+  }
+  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,2.4,12), matChrome);
+  shaft.position.y=-1; g.add(shaft);
+  const tip=new THREE.Mesh(new THREE.BoxGeometry(.32,.1,.06), matChrome);
+  tip.position.y=-2.25; g.add(tip);
+  // little prongs to suggest E shape
+  const arm1=new THREE.Mesh(new THREE.BoxGeometry(.7,.12,.1), matSteel);
+  arm1.position.set(-.45,.4,0); g.add(arm1);
+  const arm2=new THREE.Mesh(new THREE.BoxGeometry(.5,.12,.1), matSteel);
+  arm2.position.set(-.35,-.2,0); g.add(arm2);
+  return g;
+}
+
+function wrench(){ // P
+  const g=new THREE.Group();
+  const handle=new THREE.Mesh(new THREE.BoxGeometry(.32,3.0,.18), matSteel);
+  handle.position.y=-.4; g.add(handle);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.55,.18,12,28), matSteel);
+  ring.rotation.x=Math.PI/2; ring.position.y=1.4; g.add(ring);
+  // open end at bottom
+  const open=new THREE.Mesh(new THREE.BoxGeometry(.85,.7,.18), matSteel);
+  open.position.y=-2.05; g.add(open);
+  const notch=new THREE.Mesh(new THREE.BoxGeometry(.35,.45,.22), matSteelDark);
+  notch.position.set(.25,-2.05,0); g.add(notch);
+  return g;
+}
+
+function pliers(){ // H
+  const g=new THREE.Group();
+  function arm(angle){
+    const a=new THREE.Group();
+    const handle=new THREE.Mesh(new THREE.BoxGeometry(.28,2.2,.22), matToolRed);
+    handle.position.y=-.9; a.add(handle);
+    const jaw=new THREE.Mesh(new THREE.BoxGeometry(.28,1.4,.22), matSteel);
+    jaw.position.y=.9; a.add(jaw);
+    const tip=new THREE.Mesh(new THREE.ConeGeometry(.16,.4,8), matSteel);
+    tip.position.y=1.7; a.add(tip);
+    a.rotation.z=angle;
+    return a;
+  }
+  g.add(arm(.18));
+  g.add(arm(-.18));
+  const pivot=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.32,12), matChrome);
+  pivot.rotation.x=Math.PI/2; g.add(pivot);
+  return g;
+}
+
+function spiritLevel(){ // E (second)
+  const g=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.BoxGeometry(3.2,.55,.5), matToolYellow);
+  g.add(body);
+  // vial window
+  const win=new THREE.Mesh(new THREE.BoxGeometry(.7,.32,.55), matSteelDark);
+  g.add(win);
+  // bubble
+  const bub=new THREE.Mesh(new THREE.SphereGeometry(.1,12,12), matAccent);
+  bub.position.z=.27; g.add(bub);
+  // end caps
+  const l=new THREE.Mesh(new THREE.BoxGeometry(.2,.6,.55), matRubber);
+  l.position.x=-1.55; g.add(l);
+  const r=l.clone(); r.position.x=1.55; g.add(r);
+  // hash marks
+  for(let i=-1;i<=1;i++){
+    const m=new THREE.Mesh(new THREE.BoxGeometry(.04,.14,.5), matSteelDark);
+    m.position.set(i*.4,.18,.01); g.add(m);
+  }
+  return g;
+}
+
+function handsaw(){ // W
+  const g=new THREE.Group();
+  // blade triangle-ish (use a tilted box)
+  const blade=new THREE.Mesh(new THREE.BoxGeometry(3.2,1.1,.05), matBlade);
+  g.add(blade);
+  // teeth (small triangles via cones along bottom)
+  for(let i=0;i<12;i++){
+    const t=new THREE.Mesh(new THREE.ConeGeometry(.1,.22,4), matBlade);
+    t.position.set(-1.45+i*.27,-.66,0);
+    t.rotation.z=Math.PI;
+    g.add(t);
+  }
+  // handle
+  const handle=new THREE.Mesh(new THREE.TorusGeometry(.55,.18,12,18,Math.PI*1.4), matWood);
+  handle.position.set(1.6,.2,0); g.add(handle);
+  const grip=new THREE.Mesh(new THREE.BoxGeometry(.55,.22,.4), matWood);
+  grip.position.set(1.6,-.5,0); g.add(grip);
+  return g;
+}
+
+function tSquare(){ // T
+  const g=new THREE.Group();
+  const top=new THREE.Mesh(new THREE.BoxGeometry(2.8,.32,.2), matToolYellow);
+  top.position.y=1.4; g.add(top);
+  const stem=new THREE.Mesh(new THREE.BoxGeometry(.32,2.6,.2), matSteel);
+  stem.position.y=0; g.add(stem);
+  // hash marks
+  for(let i=0;i<8;i++){
+    const m=new THREE.Mesh(new THREE.BoxGeometry(.04,.18,.22), matSteelDark);
+    m.position.set(-1.2+i*.34,1.4,.01); g.add(m);
+  }
+  // base handle
+  const knob=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.3,12), matAccent);
+  knob.rotation.x=Math.PI/2; knob.position.y=-1.4; g.add(knob);
+  return g;
+}
+
+function hexKeys(){ // H (second)
+  const g=new THREE.Group();
+  const angles=[-.4,-.2,0,.2,.4];
+  angles.forEach((a,i)=>{
+    const k=new THREE.Group();
+    const long=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,2.4,6), matSteel);
+    long.position.y=-.2; k.add(long);
+    const bend=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.7,6), matSteel);
+    bend.position.set(.32,1,0); bend.rotation.z=Math.PI/2; k.add(bend);
+    k.rotation.z=a;
+    k.position.x=(i-2)*.18;
+    g.add(k);
+  });
+  return g;
+}
+
+function drillBit(){ // O
+  const g=new THREE.Group();
+  // ring O shape
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.1,.32,16,32), matSteel);
+  ring.rotation.x=Math.PI/2; g.add(ring);
+  // spiral flutes suggesting drill bit
+  for(let i=0;i<8;i++){
+    const flute=new THREE.Mesh(new THREE.BoxGeometry(.08,.5,.08), matSteelDark);
+    const ang=i/8*Math.PI*2;
+    flute.position.set(Math.cos(ang)*1.1, 0, Math.sin(ang)*1.1);
+    flute.rotation.y=ang;
+    flute.rotation.z=Math.PI/6;
+    g.add(flute);
+  }
+  return g;
+}
+
+function brackets(){ // M (second)
+  const g=new THREE.Group();
+  function bracket(flip){
+    const b=new THREE.Group();
+    const v=new THREE.Mesh(new THREE.BoxGeometry(.32,2.4,.5), matSteel);
+    v.position.y=-.2; b.add(v);
+    const h=new THREE.Mesh(new THREE.BoxGeometry(1.2,.32,.5), matSteel);
+    h.position.set(.55,-1.3,0); b.add(h);
+    // holes
+    for(let i=0;i<3;i++){
+      const hole=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.6,10), matSteelDark);
+      hole.rotation.x=Math.PI/2;
+      hole.position.set(0,.6-i*.6,0);
+      b.add(hole);
+    }
+    if(flip) b.scale.x=-1;
+    return b;
+  }
+  const left=bracket(false); left.position.x=-.8; g.add(left);
+  const right=bracket(true); right.position.x=.8; g.add(right);
+  return g;
+}
+
+function ladder(){ // A
+  const g=new THREE.Group();
+  // two angled rails forming A
+  const railL=new THREE.Mesh(new THREE.BoxGeometry(.2,3.4,.18), matAccent);
+  railL.rotation.z=.22; railL.position.set(-.4,0,0); g.add(railL);
+  const railR=new THREE.Mesh(new THREE.BoxGeometry(.2,3.4,.18), matAccent);
+  railR.rotation.z=-.22; railR.position.set(.4,0,0); g.add(railR);
+  // back legs
+  const railL2=new THREE.Mesh(new THREE.BoxGeometry(.16,3.2,.16), matSteelDark);
+  railL2.rotation.z=.18; railL2.position.set(-.3,-.1,-.5); g.add(railL2);
+  const railR2=new THREE.Mesh(new THREE.BoxGeometry(.16,3.2,.16), matSteelDark);
+  railR2.rotation.z=-.18; railR2.position.set(.3,-.1,-.5); g.add(railR2);
+  // rungs
+  for(let i=0;i<4;i++){
+    const r=new THREE.Mesh(new THREE.BoxGeometry(1.2-i*.18,.12,.16), matSteel);
+    r.position.set(0,-1.2+i*.7,.05);
+    g.add(r);
+  }
+  // top platform
+  const top=new THREE.Mesh(new THREE.BoxGeometry(.6,.14,.45), matAccent);
+  top.position.y=1.55; g.add(top);
+  return g;
+}
+
+function tapeCoil(){ // S
+  const g=new THREE.Group();
+  // S curve with two arcs - top arc and bottom arc
+  const arc1=new THREE.Mesh(new THREE.TorusGeometry(.8,.16,10,18,Math.PI*1.2), matBlade);
+  arc1.position.y=.7; arc1.rotation.z=Math.PI/2;
+  g.add(arc1);
+  const arc2=new THREE.Mesh(new THREE.TorusGeometry(.8,.16,10,18,Math.PI*1.2), matBlade);
+  arc2.position.y=-.7; arc2.rotation.z=-Math.PI/2;
+  g.add(arc2);
+  // coil center
+  const cyl=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.3,16), matAccent);
+  cyl.rotation.x=Math.PI/2; cyl.position.y=.7; g.add(cyl);
+  const cyl2=cyl.clone(); cyl2.position.y=-.7; g.add(cyl2);
+  return g;
+}
+
+function spacer(){ // (between MY and NEPHEW etc.)
+  const g=new THREE.Group();
+  // empty peg-board panel
+  const panel=new THREE.Mesh(new THREE.BoxGeometry(1.4,2.2,.12), matWood);
+  g.add(panel);
+  for(let i=0;i<3;i++)for(let j=0;j<5;j++){
+    const hole=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.15,10), matSteelDark);
+    hole.rotation.x=Math.PI/2;
+    hole.position.set(-.4+i*.4,-.8+j*.4,.05);
+    g.add(hole);
+  }
+  return g;
+}
+
+/* ---------- LETTER MAP ---------- */
+const LETTERS = [
+  {ch:'M', make:crossedHammers,    name:'HAMMER',         sub:'24oz framing',     desc:"The workhorse. Drives nails, breaks tiles, sets anchors.", usecase:'// framing · demo · tile work', w:3.2},
+  {ch:'Y', make:clawHammer,        name:'CLAW HAMMER',    sub:'curved claw',      desc:"Pulls nails clean and drives them straight. Iron meets oak.", usecase:'// framing · joinery · repairs', w:2.8},
+  {ch:' ', make:spacer,            name:'PEG BOARD',      sub:'workshop wall',    desc:"Tools live here. Every nail, screw and hook has its place.", usecase:'// organisation · storage', w:1.8},
+  {ch:'N', make:tapeMeasure,       name:'TAPE MEASURE',   sub:'5m / Stanley',     desc:"Twice. Then once more. Then cut. The cardinal rule.", usecase:'// measure · mark · cut', w:3.6},
+  {ch:'E', make:flatScrewdriver,   name:'SCREWDRIVER',    sub:'flat-head',        desc:"Drives, levers, pries, opens tins. The most-used tool in the bag.", usecase:'// fitting · repair · prying', w:2.6},
+  {ch:'P', make:wrench,            name:'COMBO SPANNER',  sub:'ring + open-end',  desc:"Loosens, tightens, persuades. Plumbing, radiators, fixings.", usecase:'// plumbing · brackets · radiators', w:2.8},
+  {ch:'H', make:pliers,            name:'COMBO PLIERS',   sub:'160mm',            desc:"Grip, twist, snip. The third hand when one isn't enough.", usecase:'// wiring · wire pulls · fixings', w:3.0},
+  {ch:'E', make:spiritLevel,       name:'SPIRIT LEVEL',   sub:'1200mm',           desc:"No job leaves crooked. Every shelf, frame, and fixture is true.", usecase:'// shelving · doors · plasterboard', w:3.6},
+  {ch:'W', make:handsaw,           name:'HANDSAW',        sub:'20tpi hardpoint',  desc:"Precise cuts in wood, MDF, or timber. No power needed.", usecase:'// flooring · shelving · trim', w:3.8},
+  {ch:' ', make:spacer,            name:'PEG BOARD',      sub:'workshop wall',    desc:"Tools live here. Every nail, screw and hook has its place.", usecase:'// organisation · storage', w:1.8},
+  {ch:'T', make:tSquare,           name:'T-SQUARE',       sub:'combination',      desc:"Guarantees perfect 90° angles on every cut and fit.", usecase:'// carpentry · tiling · shelving', w:3.0},
+  {ch:'H', make:hexKeys,           name:'HEX KEY SET',    sub:'metric · fanned',  desc:"For flat-pack, brake levers, every Allen-head fixing in the kit.", usecase:'// flat-pack · furniture · bikes', w:2.4},
+  {ch:'O', make:drillBit,          name:'DRILL BIT',      sub:'SDS+ masonry',     desc:"Punches through brick, concrete, and block without flinching.", usecase:'// fixings · TV mounts · radiators', w:2.6},
+  {ch:'M', make:brackets,          name:'ANGLE BRACKETS', sub:'galvanised steel', desc:"Where weight meets wall. Shelves, joists, structural fixings.", usecase:'// shelving · joinery · framing', w:2.4},
+  {ch:'A', make:ladder,            name:'A-FRAME LADDER', sub:'2.4m fibreglass',  desc:"Reaches ceilings, loft hatches, and high-level fixings safely.", usecase:'// coving · spotlights · painting', w:2.4},
+  {ch:'S', make:tapeCoil,          name:'FLEXI TAPE',     sub:'coiled steel',     desc:"Pocket-sized, snaps to length, measures in tight corners.", usecase:'// detailing · trim · finishing', w:2.4},
+];
+
+const root = new THREE.Group();
+scene.add(root);
+
+// Layout: spread tools horizontally
+const GAP = 0.6;
+let totalW = 0;
+LETTERS.forEach(L=>totalW += L.w + GAP);
+totalW -= GAP;
+
+let cursorX = -totalW/2;
+const toolMeshes = [];
+LETTERS.forEach((L, i)=>{
+  const m = L.make();
+  m.position.x = cursorX + L.w/2;
+  cursorX += L.w + GAP;
+  // initially face-down (lying flat)
+  m.rotation.x = -Math.PI/2;
+  m.userData = {
+    letter:L,
+    baseRotX:0,
+    baseRotY:0,
+    baseRotZ:0,
+    revealStart:0,
+    revealing:false,
+    revealed:false,
+    spinStart:0,
+    spinning:false
+  };
+  root.add(m);
+  toolMeshes.push(m);
+});
+
+/* ---------- RESIZE ---------- */
+function resize(){
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w/h;
+  // scale-to-fit: ensure all tools fit
+  const desiredWidthAtZ = totalW + 2;
+  const fovRad = camera.fov * Math.PI/180;
+  const zNeeded = (desiredWidthAtZ/2) / Math.tan(fovRad/2) / camera.aspect;
+  camera.position.z = Math.max(zNeeded, 12);
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+new ResizeObserver(resize).observe(canvas);
+resize();
+
+/* ---------- INTERACTION: DRAG + SCROLL + TAP ---------- */
+let isDown = false;
+let startX = 0, startY = 0;
+let lastX = 0;
+let dragOffset = 0;        // horizontal scroll amount (in world units)
+let targetOffset = 0;
+let velocity = 0;
+let dragRotY = 0;          // tilt while dragging
+let targetDragRotY = 0;
+let dragMoved = false;
+let downAt = 0;
+
+const cursorEl = document.getElementById('cursor');
+
+function pointerDown(x,y){
+  isDown = true; dragMoved=false;
+  startX = x; startY = y; lastX = x;
+  downAt = performance.now();
+  if(cursorEl) cursorEl.classList.add('grabbing');
+  canvas.style.cursor='grabbing';
+}
+function pointerMove(x,y){
+  if(!isDown) return;
+  const dx = x - lastX;
+  lastX = x;
+  if(Math.abs(x-startX)>4) dragMoved=true;
+  targetOffset += dx * 0.012;
+  velocity = dx * 0.012;
+  // Tilt: more positive offset = +Y rotation
+  targetDragRotY = Math.max(-0.14, Math.min(0.14, velocity*3));
+}
+function pointerUp(x,y){
+  if(!isDown) return;
+  const wasDrag = dragMoved;
+  isDown = false;
+  if(cursorEl) cursorEl.classList.remove('grabbing');
+  canvas.style.cursor='grab';
+  targetDragRotY = 0;
+  if(!wasDrag){
+    // treat as tap
+    handleTap(x, y);
+  }
+}
+
+canvas.addEventListener('mousedown', e=>pointerDown(e.clientX, e.clientY));
+window.addEventListener('mousemove', e=>pointerMove(e.clientX, e.clientY));
+window.addEventListener('mouseup',   e=>pointerUp(e.clientX, e.clientY));
+
+canvas.addEventListener('touchstart', e=>{
+  const t=e.touches[0]; pointerDown(t.clientX, t.clientY);
+}, {passive:true});
+canvas.addEventListener('touchmove', e=>{
+  const t=e.touches[0]; pointerMove(t.clientX, t.clientY);
+}, {passive:true});
+canvas.addEventListener('touchend', e=>{
+  const t = e.changedTouches[0]; pointerUp(t.clientX, t.clientY);
+});
+
+// Trackpad / wheel horizontal scroll
+canvas.addEventListener('wheel', e=>{
+  // prefer horizontal trackpad gesture; otherwise also scroll horizontally
+  const dx = (Math.abs(e.deltaX) > Math.abs(e.deltaY)) ? e.deltaX : e.deltaY;
+  targetOffset -= dx * 0.005;
+  e.preventDefault();
+}, {passive:false});
+
+canvas.style.cursor='grab';
+
+/* ---------- TAP DETECTION via raycaster ---------- */
+const raycaster = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+let activeCard = null;
+let spinTarget = null;
+
+function handleTap(clientX, clientY){
+  const rect = canvas.getBoundingClientRect();
+  ndc.x = ((clientX-rect.left)/rect.width)*2 - 1;
+  ndc.y = -((clientY-rect.top)/rect.height)*2 + 1;
+  raycaster.setFromCamera(ndc, camera);
+  // hits include child meshes; find owning toolMesh
+  const hits = raycaster.intersectObjects(toolMeshes, true);
+  if(hits.length){
+    let owner = hits[0].object;
+    while(owner && !toolMeshes.includes(owner)) owner = owner.parent;
+    if(owner){
+      spinTool(owner);
+      showCard(owner, clientX, clientY);
+    }
+  } else {
+    closeCard();
+  }
+}
+
+function spinTool(m){
+  m.userData.spinning = true;
+  m.userData.spinStart = performance.now();
+}
+
+function showCard(m, x, y){
+  closeCard();
+  const L = m.userData.letter;
+  const card = document.createElement('div');
+  card.className = 'tool-card';
+  card.innerHTML = `
+    <button class="close" aria-label="close">×</button>
+    <h4>${L.name} <span class="sub">/ ${L.sub}</span></h4>
+    <p>${L.desc}</p>
+    <div class="usecase">${L.usecase}</div>
+  `;
+  document.querySelector('.hero').appendChild(card);
+  // position above the tap
+  const rect = canvas.getBoundingClientRect();
+  const cardW = 280;
+  let cx = x - cardW/2;
+  cx = Math.max(rect.left+12, Math.min(rect.right-cardW-12, cx));
+  let cy = y - 140;
+  if(cy < rect.top+72) cy = y + 24;
+  card.style.left = (cx - rect.left) + 'px';
+  card.style.top = (cy - rect.top) + 'px';
+  activeCard = card;
+  card.querySelector('.close').addEventListener('click', e=>{
+    e.stopPropagation();
+    closeCard();
+  });
+}
+
+function closeCard(){
+  if(activeCard && activeCard.parentNode){
+    activeCard.parentNode.removeChild(activeCard);
+  }
+  activeCard = null;
+}
+
+document.addEventListener('click', e=>{
+  if(!e.target.closest('.tool-card') && !e.target.closest('#hero-canvas')) closeCard();
+});
+
+/* ---------- CURSOR HOVER STATE OVER TOOLS ---------- */
+canvas.addEventListener('mousemove', e=>{
+  if(isDown) return;
+  const rect = canvas.getBoundingClientRect();
+  ndc.x = ((e.clientX-rect.left)/rect.width)*2 - 1;
+  ndc.y = -((e.clientY-rect.top)/rect.height)*2 + 1;
+  raycaster.setFromCamera(ndc, camera);
+  const hits = raycaster.intersectObjects(toolMeshes, true);
+  if(cursorEl){
+    if(hits.length) cursorEl.classList.add('over-tool');
+    else cursorEl.classList.remove('over-tool');
+  }
+});
+
+/* ---------- RENDER LOOP ---------- */
+const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clock = new THREE.Clock();
+let curOffset = 0;
+let curDragRotY = 0;
+
+function animate(){
+  requestAnimationFrame(animate);
+  const t = performance.now();
+  const elapsed = clock.getElapsedTime();
+
+  // smooth scroll offset
+  if(!isDown){
+    targetOffset += velocity;
+    velocity *= 0.88;
+  }
+  // soft clamp
+  const maxOff = totalW/2;
+  if(targetOffset > maxOff) targetOffset = maxOff;
+  if(targetOffset < -maxOff) targetOffset = -maxOff;
+  curOffset += (targetOffset - curOffset)*0.12;
+  curDragRotY += (targetDragRotY - curDragRotY)*0.18;
+  root.position.x = curOffset;
+  root.rotation.y = curDragRotY;
+
+  // per-tool reveal + idle motion
+  toolMeshes.forEach((m,i)=>{
+    const ud = m.userData;
+    if(ud.revealing){
+      const k = Math.min(1, (t-ud.revealStart)/600);
+      // ease-out cubic
+      const e = 1 - Math.pow(1-k, 3);
+      m.rotation.x = -Math.PI/2 * (1-e);
+      if(k>=1){
+        ud.revealing=false; ud.revealed=true;
+      }
+    } else if(ud.revealed){
+      // idle bob
+      if(!prefersReduced){
+        m.position.y = Math.sin(elapsed*0.6 + i*0.5)*0.08;
+        m.rotation.z = Math.sin(elapsed*0.4 + i*0.3)*0.03;
+      }
+    }
+    // spinning (Y full rotation on tap)
+    if(ud.spinning){
+      const k = Math.min(1, (t-ud.spinStart)/420);
+      const e = 1 - Math.pow(1-k, 2);
+      m.rotation.y = e*Math.PI*2;
+      if(k>=1){ ud.spinning=false; m.rotation.y=0; }
+    }
+  });
+
+  renderer.render(scene, camera);
+}
+animate();
+
+/* ---------- HERO SEQUENCE: LOAD BAR → REVEAL → FLASH → STAMP ---------- */
+window.startHeroSequence = function(){
+  const bar = document.getElementById('loadbarFill');
+  const txt = document.getElementById('loadbarText');
+  const flash = document.getElementById('flash');
+  const stamp = document.getElementById('stamp');
+  const loadbar = document.getElementById('loadbar');
+
+  let p = 0;
+  const step = ()=>{
+    p += 3 + Math.random()*5;
+    if(p>100) p = 100;
+    if(bar) bar.style.width = p+'%';
+    if(txt) txt.textContent = '// LOADING TOOLS · '+Math.floor(p)+'%';
+    if(p<100) setTimeout(step, 60);
+    else setTimeout(beginReveal, 250);
+  };
+  step();
+
+  function beginReveal(){
+    toolMeshes.forEach((m,i)=>{
+      setTimeout(()=>{
+        m.userData.revealing = true;
+        m.userData.revealStart = performance.now();
+      }, i*120);
+    });
+    // after all reveals (16 * 120 + 700ms)
+    const finishAt = LETTERS.length*120 + 700;
+    setTimeout(()=>{
+      if(flash) flash.classList.add('fire');
+      setTimeout(()=>{
+        if(stamp) stamp.classList.add('fire');
+      }, 950);
+      // hide load bar
+      setTimeout(()=>{
+        if(loadbar) loadbar.classList.add('gone');
+        if(txt) txt.style.opacity = '0';
+      }, 500);
+    }, finishAt);
+  }
+};
+
+/* ---------- TILT INTO VIEW FOR FRAMED SECTIONS (corner-screw rotate-in) ---------- */
+const framedObserver = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('in');
+      framedObserver.unobserve(e.target);
+    }
+  });
+},{threshold:0.18});
+document.querySelectorAll('[data-framed]').forEach(el=>framedObserver.observe(el));
+
+</script>
+
+</body>
+</html>
